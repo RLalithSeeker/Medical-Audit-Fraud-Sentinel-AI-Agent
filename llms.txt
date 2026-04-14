@@ -1,0 +1,25 @@
+# Medical Audit & Fraud Sentinel AI Agent
+> A multi-task multi-modal pipeline for simultaneous 14-class pathology detection and medical claim fraud analysis via EfficientNet and DistilBERT.
+
+## Tech Stack
+- PyTorch (with torch.amp for mixed precision)
+- timm (EfficientNet-B0/B4)
+- HuggingFace Transformers (distilbert-base-uncased)
+- Scikit-learn / iterstrat
+- OpenCV / FPDF (for PDF reporting)
+
+## Core Logic Entry Points
+- `main.py`: Main Orchestrator for data loading, 5-Fold cross-validation training, fraud training, batch auditing, and PDF report generation.
+- `models.py`: Architecture definitions for `MultiTaskMedicalAI` (backbone, attention pool, multi-label head) and `GatedFraudFusion` (image+text multimodal gateway).
+- `fraud_engine.py`: Encapsulates fraud score computation and fraud model supervised training logic.
+- `data.py`: Pre-loads data into RAM and implements caching dataloaders for optimal throughput.
+
+## Key Logic/Data Flow
+- Images are mapped into memory (`RAMCachedMedicalDataset`) and subjected to a 5-fold cross validation. 
+- The image backbone extracts representations that are channel-wise refined, resulting in 14 simultaneous pathology bounding boxes/classifications and GradCAM heatmaps.
+- Extracted image features (1280-dim) are concatenated with the clinical text representation (768-dim from DistilBERT), gated, and output a composite Fraud Sentinel score dictating action flags (GREEN, YELLOW, RED).
+
+## LLM Context Hint
+- This project leverages local RAM-caching in `data.py` and half-precision compute natively; avoid mutating the dataset structure. The model enforces an AUC maximization setup across 5 cross-validation folds.
+
+*Last Synced: 2026-04-14*

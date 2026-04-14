@@ -1,0 +1,14 @@
+torch
+torchvision
+torchaudio
+timm
+opencv-python
+pandas
+numpy
+albumentations
+tqdm
+transformers
+fpdf
+matplotlib
+kagglehub
+scikit-learn
